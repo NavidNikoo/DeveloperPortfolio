@@ -4,6 +4,24 @@ import { motion } from "framer-motion";
 import { experience } from "@/content/portfolio";
 import { SectionHeading } from "../SectionHeading";
 
+const ExternalIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+  >
+    <path d="M7 17 17 7" />
+    <path d="M8 7h9v9" />
+  </svg>
+);
+
 export function Experience() {
   return (
     <section
@@ -30,15 +48,20 @@ export function Experience() {
             >
               <Wrapper
                 {...wrapperProps}
-                className="group grid gap-4 lg:grid-cols-[160px_1fr]"
+                className="group -m-4 grid gap-4 rounded-xl border border-transparent p-4 transition-all duration-300 hover:border-border hover:bg-bg-elevated/30 hover:shadow-[0_0_40px_-28px_rgba(var(--accent-rgb),0.65)] lg:grid-cols-[160px_1fr]"
               >
                 <p className="font-mono text-xs uppercase tracking-[0.18em] text-fg-subtle lg:pt-1.5">
                   {role.period}
                 </p>
                 <div>
-                  <h3 className="text-lg font-semibold tracking-tight text-fg">
+                  <h3 className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-lg font-semibold tracking-tight text-fg">
                     {role.title}
                     <span className="text-accent"> · {role.company}</span>
+                    {role.href && (
+                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-accent/20 bg-accent-muted text-accent opacity-80 transition-opacity duration-300 group-hover:opacity-100">
+                        <ExternalIcon />
+                      </span>
+                    )}
                   </h3>
                   {role.location && (
                     <p className="mt-0.5 text-xs text-fg-subtle">

@@ -92,6 +92,10 @@ export const profile = {
   ] satisfies SocialLink[],
 } as const;
 
+/** All repositories — linked from Work section footer CTA. */
+export const githubRepositoriesUrl =
+  "https://github.com/NavidNikoo?tab=repositories" as const;
+
 export const nav: NavItem[] = [
   { id: "hero", label: "Intro", index: "01" },
   { id: "about", label: "About", index: "02" },
@@ -129,8 +133,8 @@ export const projects: Project[] = [
     ],
     tech: ["Next.js", "TypeScript", "Python", "PostgreSQL", "Redis", "WebSockets"],
     links: {
-      live: "TODO", // TODO: live demo or LinkedIn video URL
-      repo: "TODO", // TODO: GitHub URL
+      live: "https://tradesense-3101b.web.app/",
+      repo: "https://github.com/NavidNikoo/TradeSense",
     },
     media: {
       image: "/projects/TradeSenseCoverimg.png",
@@ -152,8 +156,7 @@ export const projects: Project[] = [
     ],
     tech: ["C++", "OpenGL", "GLFW", "ImGui"],
     links: {
-      live: "TODO",
-      repo: "TODO",
+      repo: "https://github.com/NavidNikoo/PhysicsEngine",
     },
     media: {
       image: "/projects/PhysicsEngineCoverimg.png",
@@ -175,8 +178,9 @@ export const projects: Project[] = [
     ],
     tech: ["Next.js", "TypeScript", "Python", "FastAPI", "PostgreSQL", "OpenAI"],
     links: {
-      live: "TODO",
-      repo: "TODO",
+      live:
+        "https://drive.google.com/file/d/1AAGDVH1df7wjAyJ6_4Kbd_hZElcEDLca/view?usp=sharing",
+      repo: "https://github.com/NavidNikoo/health-sms",
     },
     media: {
       image: "/projects/CipherCareCoverimg.png",
@@ -198,8 +202,7 @@ export const projects: Project[] = [
     ],
     tech: ["Python", "Typer", "Playwright", "SQLite", "CSV"],
     links: {
-      live: "TODO",
-      repo: "TODO",
+      repo: "https://github.com/NavidNikoo/EligibilityCopilot",
     },
     media: {
       image: "/projects/IVCoverimg.png",
@@ -234,6 +237,7 @@ export const experience: Role[] = [
       "Implemented service-focused UX flows, contact systems, and scalable deployment infrastructure using Vercel.",
       "Collaborated directly with stakeholders to iterate on branding, messaging, and operational requirements.",
     ],
+    href: "https://meridianbilling.vercel.app/",
   },
   {
     company: "WholeCare Health",
@@ -246,6 +250,7 @@ export const experience: Role[] = [
       "Worked directly with clinic leadership to improve UX, accessibility, and patient communication flow.",
       "Maintained deployment infrastructure and provided updates for live clinical operations.",
     ],
+    href: "https://wholecarehealth.org/",
   },
 ];
 

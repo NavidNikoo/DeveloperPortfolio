@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { profile } from "@/content/portfolio";
+import { HeroCube } from "../HeroCube";
 import { Typewriter } from "../Typewriter";
 
 const TERMINAL_LINES = [
@@ -39,12 +40,14 @@ export function Hero() {
         aria-hidden
         className="hero-glow pointer-events-none absolute inset-0 -z-10"
       />
+      <HeroCube />
 
       <motion.div
         custom={0}
         initial="hidden"
         animate="visible"
         variants={reveal}
+        className="relative z-10"
       >
         <Typewriter lines={TERMINAL_LINES} prompt=">" />
       </motion.div>
@@ -55,7 +58,7 @@ export function Hero() {
         initial="hidden"
         animate="visible"
         variants={reveal}
-        className="mt-6 text-balance text-display-lg font-semibold text-fg lg:hidden"
+        className="relative z-10 mt-6 text-balance text-display-lg font-semibold text-fg lg:hidden"
       >
         {profile.name}.
       </motion.h2>
@@ -65,7 +68,7 @@ export function Hero() {
         initial="hidden"
         animate="visible"
         variants={reveal}
-        className="mt-2 text-balance text-display font-semibold text-fg-muted lg:mt-8 lg:text-display-lg lg:text-fg"
+        className="relative z-10 mt-2 text-balance text-display font-semibold text-fg-muted lg:mt-8 lg:text-display-lg lg:text-fg"
       >
         I build systems that compound.
       </motion.h3>
@@ -75,7 +78,7 @@ export function Hero() {
         initial="hidden"
         animate="visible"
         variants={reveal}
-        className="mt-6 max-w-prose text-pretty text-base leading-relaxed text-fg-muted lg:text-lg"
+        className="relative z-10 mt-6 max-w-prose text-pretty text-base leading-relaxed text-fg-muted lg:text-lg"
       >
         I&apos;m a software engineer working at the intersection of{" "}
         <span className="text-fg">AI</span>,{" "}
@@ -89,7 +92,7 @@ export function Hero() {
         initial="hidden"
         animate="visible"
         variants={reveal}
-        className="mt-10 flex flex-wrap items-center gap-4"
+        className="relative z-10 mt-10 flex flex-wrap items-center gap-4"
       >
         <a
           href="#projects"

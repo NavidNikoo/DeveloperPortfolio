@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import type { Project } from "@/content/portfolio";
-import { projects } from "@/content/portfolio";
+import { githubRepositoriesUrl, projects } from "@/content/portfolio";
 import { SectionHeading } from "../SectionHeading";
 
 const ArrowIcon = () => (
@@ -39,6 +39,9 @@ const GithubIcon = () => (
     />
   </svg>
 );
+
+const linkLabel = (project: Project): string =>
+  project.links.live?.includes("drive.google.com") ? "Demo" : "Live";
 
 const isResolved = (href?: string): boolean =>
   Boolean(href) && href !== "TODO" && !href!.startsWith("TODO");
@@ -186,6 +189,33 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             </li>
           ))}
         </ul>
+
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          {isResolved(project.links.repo) && (
+            <a
+              href={project.links.repo}
+              target="_blank"
+              rel="noreferrer"
+              className="group/action inline-flex items-center gap-2 rounded-md border border-border bg-bg-subtle/80 px-3 py-2 text-xs font-medium text-fg-muted transition-all duration-300 hover:-translate-y-px hover:border-accent/35 hover:text-fg hover:shadow-[0_0_24px_-14px_rgba(var(--accent-rgb),0.8)]"
+            >
+              <GithubIcon />
+              Source
+            </a>
+          )}
+          {isResolved(project.links.live) && (
+            <a
+              href={project.links.live}
+              target="_blank"
+              rel="noreferrer"
+              className="group/action inline-flex items-center gap-2 rounded-md border border-accent/25 bg-accent-muted px-3 py-2 text-xs font-medium text-accent transition-all duration-300 hover:-translate-y-px hover:border-accent/55 hover:bg-accent/15 hover:shadow-[0_0_24px_-12px_rgba(var(--accent-rgb),0.85)]"
+            >
+              {linkLabel(project)}
+              <span className="transition-transform duration-300 group-hover/action:translate-x-0.5">
+                <ArrowIcon />
+              </span>
+            </a>
+          )}
+        </div>
       </div>
     </motion.article>
   );
@@ -207,6 +237,30 @@ export function Projects() {
             <ProjectCard key={project.slug} project={project} index={i} />
           ))}
       </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-8%" }}
+        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+        className="mt-12 flex justify-center border-t border-border pt-12 lg:mt-16 lg:pt-14"
+      >
+        <a
+          href={githubRepositoriesUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="group inline-flex items-center gap-3 rounded-lg border border-border bg-bg-elevated/50 px-5 py-3 text-sm font-medium text-fg-muted backdrop-blur-sm transition-all duration-300 hover:-translate-y-px hover:border-accent/35 hover:bg-bg-elevated hover:text-fg hover:shadow-[0_0_40px_-18px_rgba(var(--accent-rgb),0.55)]"
+        >
+          <GithubIcon />
+          <span>View more on GitHub</span>
+          <span
+            aria-hidden
+            className="transition-transform duration-300 group-hover:translate-x-0.5"
+          >
+            <ArrowIcon />
+          </span>
+        </a>
+      </motion.div>
     </section>
   );
 }
