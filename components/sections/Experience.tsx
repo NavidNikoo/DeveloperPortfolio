@@ -63,6 +63,18 @@ export function Experience() {
                       </span>
                     )}
                   </h3>
+                  {role.badges && role.badges.length > 0 && (
+                    <ul className="mt-2 flex flex-wrap gap-1.5">
+                      {role.badges.map((badge) => (
+                        <li
+                          key={badge}
+                          className="rounded-md border border-accent/15 bg-accent-muted/50 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-accent"
+                        >
+                          {badge}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {role.location && (
                     <p className="mt-0.5 text-xs text-fg-subtle">
                       {role.location}

@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import type { Project } from "@/content/portfolio";
 import { githubRepositoriesUrl, projects } from "@/content/portfolio";
 import { SectionHeading } from "../SectionHeading";
@@ -46,38 +47,185 @@ const linkLabel = (project: Project): string =>
 const isResolved = (href?: string): boolean =>
   Boolean(href) && href !== "TODO" && !href!.startsWith("TODO");
 
-function ProjectMedia({ project }: { project: Project }) {
-  const hasImage = Boolean(project.media.image);
+const ExpandIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="15 3 21 3 21 9" />
+    <polyline points="9 21 3 21 3 15" />
+    <line x1="21" y1="3" x2="14" y2="10" />
+    <line x1="3" y1="21" x2="10" y2="14" />
+  </svg>
+);
+
+function ImageLightbox({
+  src,
+  alt,
+  onClose,
+}: {
+  src: string;
+  alt: string;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose]);
+
   return (
-    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-border bg-bg-elevated">
-      {hasImage ? (
-        <Image
-          src={project.media.image!}
-          alt={project.media.alt}
-          fill
-          sizes="(min-width: 1024px) 40vw, 100vw"
-          className="object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.03]"
-        />
-      ) : (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-bg-elevated to-bg-subtle p-6 text-center">
-          <span className="font-mono text-xs uppercase tracking-[0.18em] text-fg-subtle">
-            {project.year}
-          </span>
-          <span className="text-sm text-fg-muted">
-            Preview coming soon
-          </span>
-        </div>
-      )}
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-8"
+      role="dialog"
+      aria-modal="true"
+      aria-label={alt}
+      onClick={onClose}
+    >
       <div
         aria-hidden
-        className="absolute inset-0 bg-gradient-to-t from-bg/70 via-transparent to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-30"
+        className="absolute inset-0 bg-bg/85 backdrop-blur-sm"
       />
-    </div>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.98, y: 6 }}
+        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 w-full max-w-6xl"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute -top-11 right-0 rounded-md border border-border bg-bg-elevated/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-fg-muted transition-colors duration-200 hover:border-accent/35 hover:text-fg"
+          aria-label="Close expanded image"
+        >
+          Close
+        </button>
+        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-border bg-bg-elevated shadow-[0_0_80px_-30px_rgba(var(--accent-rgb),0.65)]">
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            sizes="(min-width: 1024px) 90vw, 100vw"
+            className="object-contain"
+            priority
+          />
+        </div>
+        <p className="mt-3 text-center text-sm text-fg-muted">{alt}</p>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function ProjectMedia({
+  project,
+  isFlagship,
+}: {
+  project: Project;
+  isFlagship: boolean;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const hasImage = Boolean(project.media.image);
+
+  const closeLightbox = useCallback(() => setExpanded(false), []);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  return (
+    <>
+      <button
+        type="button"
+        disabled={!hasImage}
+        onClick={() => hasImage && setExpanded(true)}
+        aria-label={
+          hasImage ? `Expand ${project.title} preview image` : undefined
+        }
+        className={`group/media relative aspect-[16/9] w-full overflow-hidden rounded-lg border border-border bg-bg-elevated text-left transition-[border-color,box-shadow] duration-300 ${
+          hasImage
+            ? "cursor-zoom-in hover:border-accent/30 hover:shadow-[0_0_40px_-24px_rgba(var(--accent-rgb),0.75)]"
+            : "cursor-default"
+        }`}
+      >
+        {hasImage ? (
+          <Image
+            src={project.media.image!}
+            alt={project.media.alt}
+            fill
+            sizes={
+              isFlagship
+                ? "(min-width: 1024px) 46vw, 100vw"
+                : "(min-width: 1024px) 42vw, 100vw"
+            }
+            className="object-cover transition-transform duration-700 ease-out-expo group-hover/media:scale-[1.035]"
+          />
+        ) : (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-bg-elevated to-bg-subtle p-6 text-center">
+            <span className="font-mono text-xs uppercase tracking-[0.18em] text-fg-subtle">
+              {project.year}
+            </span>
+            <span className="text-sm text-fg-muted">Preview coming soon</span>
+          </div>
+        )}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg/70 via-transparent to-transparent opacity-60 transition-opacity duration-500 group-hover/media:opacity-30"
+        />
+        {hasImage && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-bg/80 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-fg-muted opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover/media:opacity-100"
+          >
+            <ExpandIcon />
+            Expand
+          </span>
+        )}
+      </button>
+
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {expanded && hasImage && (
+              <ImageLightbox
+                key={project.slug}
+                src={project.media.image!}
+                alt={project.media.alt}
+                onClose={closeLightbox}
+              />
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
+    </>
   );
 }
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
   const cardRef = useRef<HTMLElement>(null);
+  const isFlagship = project.slug === "eligibility-copilot";
 
   // Write cursor position directly to CSS vars (no React re-render). The
   // spotlight pseudo-layer below reads --mx / --my for a radial accent
@@ -99,7 +247,11 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
       viewport={{ once: true, margin: "-10%" }}
       transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1], delay: index * 0.07 }}
       whileHover={{ y: -3 }}
-      className="group relative grid gap-6 overflow-hidden rounded-xl border border-border bg-bg-elevated/40 p-6 backdrop-blur-[2px] transition-[border-color,background-color,box-shadow] duration-500 hover:border-accent/30 hover:bg-bg-elevated/80 hover:shadow-[0_0_60px_-30px_rgba(var(--accent-rgb),0.55)] lg:grid-cols-5 lg:gap-8 lg:p-7"
+      className={`group relative grid gap-6 overflow-hidden rounded-xl border bg-bg-elevated/40 p-6 backdrop-blur-[2px] transition-[border-color,background-color,box-shadow] duration-500 hover:border-accent/30 hover:bg-bg-elevated/80 hover:shadow-[0_0_60px_-30px_rgba(var(--accent-rgb),0.55)] lg:grid-cols-[minmax(0,2.2fr)_minmax(0,3fr)] lg:gap-8 lg:p-7 ${
+        isFlagship
+          ? "border-accent/25 bg-bg-elevated/55 shadow-[0_0_70px_-42px_rgba(var(--accent-rgb),0.75)]"
+          : "border-border"
+      }`}
     >
       <span
         aria-hidden
@@ -109,11 +261,11 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             "radial-gradient(480px circle at var(--mx, 50%) var(--my, 0%), rgba(var(--accent-rgb), 0.08), transparent 40%)",
         }}
       />
-      <div className="lg:col-span-2">
-        <ProjectMedia project={project} />
+      <div>
+        <ProjectMedia project={project} isFlagship={isFlagship} />
       </div>
 
-      <div className="flex flex-col lg:col-span-3">
+      <div className="flex flex-col">
         <div className="flex items-baseline justify-between gap-4">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
             Featured · {project.year}
@@ -160,9 +312,44 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
         </h3>
         <p className="mt-1 text-sm text-fg-muted">{project.tagline}</p>
 
+        {project.badges && project.badges.length > 0 && (
+          <ul className="mt-3 flex flex-wrap gap-1.5">
+            {project.badges.map((badge) => (
+              <li
+                key={badge}
+                className="rounded-md border border-accent/20 bg-accent-muted/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-accent"
+              >
+                {badge}
+              </li>
+            ))}
+          </ul>
+        )}
+
         <p className="mt-4 text-pretty text-sm leading-relaxed text-fg-muted lg:text-base">
           {project.description}
         </p>
+
+        {project.impact && project.impact.length > 0 && (
+          <div className="mt-4 rounded-lg border border-accent/20 bg-accent-muted/40 p-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
+              Impact
+            </p>
+            <ul className="mt-3 flex flex-col gap-2">
+              {project.impact.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-2.5 text-sm font-medium leading-relaxed text-fg"
+                >
+                  <span
+                    aria-hidden
+                    className="mt-2 inline-block h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent"
+                  />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <ul className="mt-5 flex flex-col gap-1.5">
           {project.highlights.map((h) => (

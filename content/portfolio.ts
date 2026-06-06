@@ -23,6 +23,9 @@ export type Project = {
   title: string;
   tagline: string;
   description: string;
+  /** Optional outcome metrics shown prominently on the card. */
+  impact?: string[];
+  badges?: string[];
   highlights: string[];
   tech: string[];
   links: {
@@ -45,6 +48,7 @@ export type Role = {
   title: string;
   period: string;
   location?: string;
+  badges?: string[];
   bullets: string[];
   href?: string;
 };
@@ -63,14 +67,13 @@ export type EducationEntry = {
 };
 
 /** Served from `public/projects/…` (spaces URL-encoded for href). */
-export const RESUME_PDF_URL =
-  "/projects/Navid_Nikoo_Resume_2026%20-%20Google%20Docs.pdf" as const;
+export const RESUME_PDF_URL = "/projects/Navid_Nikoo_Resume_2026.pdf" as const;
 
 export const profile = {
   name: "Navid Nikoo", // TODO: confirm display name
   title: "Software Engineer & Builder",
   shortBio:
-    "Engineer focused on AI, healthcare, and systems that move real numbers. I build production tools end to end — from physics simulations to clinical workflow automation.",
+    "Software engineer focused on workflow automation, AI, and healthcare systems. I build production tools that solve operational problems — from browser automation platforms used in clinical workflows to real-time simulation engines.",
   metaDescription:
     "Navid Nikoo — software engineer and builder working at the intersection of AI, healthcare, and developer tooling.",
   location: "TODO: City, Country",
@@ -80,7 +83,7 @@ export const profile = {
   /** Same URL — `/resume` “Download PDF” uses this too. */
   resumePdfHref: RESUME_PDF_URL,
   /** Filename browsers suggest when `download` is honored (same-origin). */
-  resumeDownloadFilename: "Navid-Nikoo-Resume-2026.pdf",
+  resumeDownloadFilename: "Navid_Nikoo_Resume_2026.pdf",
   socials: [
     { label: "GitHub", href: "https://github.com/NavidNikoo", icon: "github" },
     {
@@ -121,24 +124,39 @@ export const aboutParagraphs: string[] = [
 
 export const projects: Project[] = [
   {
-    slug: "tradesense",
-    title: "TradeSense",
-    tagline: "Quant-style market intelligence for retail traders.",
+    slug: "eligibility-copilot",
+    title: "EligibilityCopilot",
+    tagline: "Healthcare Eligibility Verification Platform",
     description:
-      "A market analytics platform that ingests live and historical data, scores tickers with composite quant signals, and surfaces trade ideas with transparent reasoning. Built end-to-end with a streaming data layer and a clean trader-facing UI.",
-    highlights: [
-      "Composite scoring across momentum, volatility, and fundamentals",
-      "Streaming pipeline with sub-second updates on watched tickers",
-      "Backtest harness with deterministic replays for signal validation",
+      "Production workflow automation platform used in a psychiatric practice to automate insurance eligibility verification across Practice Fusion, Availity, and CalOptima. The system orchestrates patient verification queues, captures eligibility evidence, generates audit trails, and updates clinical records while preserving human review controls.",
+    impact: [
+      "Reduced manual eligibility verification from ~10 hours/week to under 10 minutes/week",
+      "~99% reduction in manual verification workload",
+      "Used in production within a psychiatric practice",
     ],
-    tech: ["Next.js", "TypeScript", "Python", "PostgreSQL", "Redis", "WebSockets"],
+    badges: ["Production", "Healthcare", "Automation"],
+    highlights: [
+      "Automated eligibility verification workflows across multiple payer portals",
+      "Built queue-based patient processing with resumable jobs and retry handling",
+      "Implemented Playwright browser automation for chart extraction, payer routing, evidence capture, and document updates",
+      "Added SQLite-backed audit logging, reporting, and human-in-the-loop review checkpoints",
+    ],
+    tech: [
+      "Python",
+      "Playwright",
+      "SQLite",
+      "Browser Automation",
+      "Workflow Orchestration",
+      "Practice Fusion",
+      "Availity",
+      "CalOptima",
+    ],
     links: {
-      live: "https://tradesense-3101b.web.app/",
-      repo: "https://github.com/NavidNikoo/TradeSense",
+      repo: "https://github.com/NavidNikoo/EligibilityCopilot",
     },
     media: {
-      image: "/projects/TradeSenseCoverimg.png",
-      alt: "TradeSense dashboard showing live ticker analytics and composite signal scores",
+      image: "/projects/IVCoverimg.png",
+      alt: "EligibilityCopilot dashboard showing automated eligibility verification workflow and audit output",
     },
     year: "2026",
     featured: true,
@@ -146,13 +164,13 @@ export const projects: Project[] = [
   {
     slug: "physics-engine",
     title: "Physics Engine",
-    tagline: "From-scratch 2D rigid-body engine with constraints and collisions.",
+    tagline: "From-scratch 3D rigid-body engine with constraints and collisions.",
     description:
-      "A real-time 2D physics engine written from scratch — broad-phase collision detection, sequential impulse constraint solver, and a small demo playground for stacking, ropes, and joints. Built to deeply understand simulation, numerics, and game-loop architecture.",
+      "A custom rigid-body physics engine built from scratch in C++ to explore real-time simulation, collision detection, and constraint solving. Features broadphase collision culling, SAT-based narrowphase detection, contact manifold generation, sequential impulse resolution, friction modeling, and stable fixed-timestep simulation for realistic rigid-body interactions.",
     highlights: [
-      "Custom broad-phase with sweep-and-prune for O(n log n) pair pruning",
-      "Sequential impulse solver with warm-starting for stable stacks",
-      "Deterministic fixed-timestep loop decoupled from rendering",
+      "Implemented AABB broadphase collision culling and SAT-based narrowphase detection for cube and sphere interactions",
+      "Generated contact manifolds and resolved collisions using a sequential impulse solver with friction and restitution",
+      "Designed fixed-timestep simulation, split-impulse position correction, and sleep/wake optimization for stable real-time physics",
     ],
     tech: ["C++", "OpenGL", "GLFW", "ImGui"],
     links: {
@@ -190,25 +208,27 @@ export const projects: Project[] = [
     featured: true,
   },
   {
-    slug: "insurance-verification",
-    title: "Insurance Verification Automation",
-    tagline: "Availability-first eligibility workflow (in progress).",
+    slug: "tradesense",
+    title: "TradeSense",
+    tagline: "Quant-style market intelligence for retail traders.",
     description:
-      "An in-progress Python automation tool focused on fast insurance availability checks and structured local summaries. Current implementation is Availity-first with SQLite + CSV persistence, with portal abstractions in place for future expansion.",
+      "A market analytics platform that ingests live and historical data, scores tickers with composite quant signals, and surfaces trade ideas with transparent reasoning. Built end-to-end with a streaming data layer and a clean trader-facing UI.",
+    badges: ["Production"],
     highlights: [
-      "Availability-first flow with clear extension points for additional payer bots",
-      "Normalized eligibility fields persisted to SQLite with CSV reporting output",
-      "Optional PDF upload workflow to patient documents; EHR write-back is planned",
+      "Composite scoring across momentum, volatility, and fundamentals",
+      "Streaming pipeline with sub-second updates on watched tickers",
+      "Backtest harness with deterministic replays for signal validation",
     ],
-    tech: ["Python", "Typer", "Playwright", "SQLite", "CSV"],
+    tech: ["Next.js", "TypeScript", "Python", "PostgreSQL", "Redis", "WebSockets"],
     links: {
-      repo: "https://github.com/NavidNikoo/EligibilityCopilot",
+      live: "https://tradesense-3101b.web.app/",
+      repo: "https://github.com/NavidNikoo/TradeSense",
     },
     media: {
-      image: "/projects/IVCoverimg.png",
-      alt: "Insurance verification automation result view showing structured eligibility output",
+      image: "/projects/TradeSenseCoverimg.png",
+      alt: "TradeSense dashboard showing live ticker analytics and composite signal scores",
     },
-    year: "In Progress",
+    year: "2026",
     featured: true,
   },
 ];
@@ -231,6 +251,7 @@ export const experience: Role[] = [
     title: "Freelance Software Engineer",
     period: "2026 — Present",
     location: "Remote",
+    badges: ["Production"],
     bullets: [
       "Designed and developed a production medical billing website focused on credibility, responsiveness, and patient/provider trust.",
       "Built modern frontend architecture using Next.js, React, and Tailwind with responsive multi-device support.",
@@ -244,6 +265,7 @@ export const experience: Role[] = [
     title: "Freelance Web Developer",
     period: "2026 — Present",
     location: "Remote",
+    badges: ["Production"],
     bullets: [
       "Developed and deployed a production website for a private psychiatry practice using Next.js, React, and Bootstrap.",
       "Built patient-focused workflows including intake/contact forms, insurance information pages, and responsive navigation.",

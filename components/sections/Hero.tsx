@@ -80,11 +80,12 @@ export function Hero() {
         variants={reveal}
         className="relative z-10 mt-6 max-w-prose text-pretty text-base leading-relaxed text-fg-muted lg:text-lg"
       >
-        I&apos;m a software engineer working at the intersection of{" "}
-        <span className="text-fg">AI</span>,{" "}
-        <span className="text-fg">healthcare</span>, and{" "}
-        <span className="text-fg">high-leverage tooling</span>. I care about
-        making real workflows faster, safer, and a little more delightful.
+        Software engineer focused on{" "}
+        <span className="text-fg">workflow automation</span>,{" "}
+        <span className="text-fg">AI</span>, and{" "}
+        <span className="text-fg">healthcare systems</span>. I build production
+        tools that solve operational problems — from browser automation platforms
+        used in clinical workflows to real-time simulation engines.
       </motion.p>
 
       <motion.div
